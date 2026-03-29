@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SU Cyber Architect Lab | Digital Media Literacy</title>
+    <link href="https://cdn.jsdelivr.net/gh/lazywasabi/thai-web-fonts@7/fonts/LINESeedSansTH/LINESeedSansTH.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root { 
+            --su-green: #007d7d; 
+            --su-green-light: #e6f2f2;
+            --bg: #f4f7f6; 
+            --card: #ffffff; 
+            --text: #333333;
+            --success: #00C851; 
+            --danger: #ff4444; 
+            --border: #dee2e6;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: "LINE Seed Sans TH", sans-serif; }
+        body { background: var(--bg); color: var(--text); display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 15px; transition: 0.3s; }
+
+        .app-card { width: 100%; max-width: 480px; background: var(--card); border-radius: 24px; border: 1px solid var(--border); overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.08); position: relative; transition: max-width 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .lang-control { position: absolute; top: 15px; right: 15px; z-index: 100; }
+        .lang-btn { background: var(--su-green-light); border: 1px solid var(--su-green); color: var(--su-green); padding: 5px 12px; border-radius: 8px; font-size: 0.75rem; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        .lang-btn:hover { background: var(--su-green); color: #fff; }
+
+        .header { padding: 35px 25px 20px; border-bottom: 2px solid var(--su-green); text-align: center; background: #fff; }
+        .content { padding: 25px; }
+
+        .stage { display: none; }
+        .stage.active { display: block; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        h2 { color: var(--su-green); font-size: 1.4rem; margin-bottom: 5px; text-transform: uppercase; font-weight: 800; }
+        .desc-text { font-size: 0.85rem; color: #666; display: block; margin-bottom: 20px; min-height: 3em; }
+
+        .device-select-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 20px 0; }
+        .device-option { background: #f8f9fa; border: 2px solid var(--border); border-radius: 16px; padding: 20px; text-align: center; cursor: pointer; transition: 0.3s; color: var(--text); }
+        .device-option.selected { border-color: var(--su-green); background: var(--su-green-light); color: var(--su-green); }
+        .device-option:hover { background: #e9ecef; }
+
+        .browser-box { background:#fff; border-radius:12px; overflow:hidden; margin-bottom:20px; color:#000; border: 1px solid #ddd; }
+        .url-bar { background:#f5f5f5; padding:10px; font-family:monospace; font-size:0.7rem; border-bottom:1px solid #ddd; color: #d32f2f; font-weight: bold; text-align: center; }
+        .round-info { font-size: 0.7rem; color: var(--su-green); margin-bottom: 10px; text-align: center; font-weight: bold; letter-spacing: 1px; }
+
+        #pwd-input { width: 100%; padding: 18px; background: #f8f9fa; border: 2px solid var(--border); color: var(--su-green); font-size: 1.6rem; border-radius: 12px; text-align: center; margin-bottom: 20px; outline: none; font-family: monospace; transition: 0.3s; }
+        #pwd-input:focus { border-color: var(--su-green); background: #fff; }
+        
+        .step-item { background: #f8f9fa; padding: 15px; border-radius: 12px; margin-bottom: 10px; border-left: 4px solid #ccc; display: none; color: #555; }
+        .step-item.active { display: block; border-left-color: var(--su-green); animation: slideIn 0.3s ease; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .step-item.done { display: block; border-left-color: var(--success); opacity: 0.6; }
+
+        .status-box { background: #f8f9fa; padding: 15px; border-radius: 12px; border: 1px dashed var(--su-green); text-align: center; margin-top: 15px; }
+        #brute-text { font-family: monospace; color: var(--danger); font-size: 1rem; margin-top:5px; word-break: break-all; }
+
+        .game-display { font-size: 2.2rem; font-weight: bold; color: var(--su-green); margin: 10px 0; text-align: center; background: #f8f9fa; padding: 20px; border-radius: 12px; border: 2px solid var(--border); position: relative; overflow: hidden; min-height: 120px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        .timer-bar { position: absolute; bottom: 0; left: 0; height: 5px; background: var(--su-green); width: 100%; transition: width 0.1s linear; }
+        .game-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+        .game-btn { background: #fff; border: 1px solid var(--border); color: var(--text); padding: 15px; border-radius: 12px; cursor: pointer; font-size: 1.2rem; transition: 0.2s; font-weight: bold; }
+        .game-btn:hover { background: var(--su-green-light); border-color: var(--su-green); }
+
+        .btn { width: 100%; padding: 16px; border-radius: 12px; border: none; font-weight: bold; cursor: pointer; transition: 0.3s; font-size: 1rem; margin-top: 10px; }
+        .btn-gold { background: var(--su-green); color: #fff; }
+        .btn-gold:hover { background: #006666; transform: translateY(-2px); }
+        .btn-outline { background: transparent; border: 1px solid var(--su-green); color: var(--su-green); margin-bottom: 5px; }
+        .btn-outline:hover { background: var(--su-green-light); }
+        .btn:disabled { opacity: 0.2; cursor: not-allowed; }
+
+        .cert-box { background: #fff; padding: 25px; border: 3px double var(--su-green); border-radius: 15px; text-align: center; margin-top: 10px; }
+        .info-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 15px; text-align: left; }
+        .info-card { background: var(--su-green-light); padding: 12px; border-radius: 10px; border-left: 3px solid var(--su-green); }
+        .info-card h4 { font-size: 0.85rem; color: var(--su-green); margin-bottom: 4px; }
+        .info-card p { font-size: 0.75rem; color: #444; line-height: 1.3; }
+
+        .footer-ref { margin-top: 20px; text-align: center; font-size: 0.65rem; color: #999; line-height: 1.4; }
+        .shake { animation: abc_shake 0.4s; }
+        @keyframes abc_shake { 0%, 100% {transform: translateX(0);} 25% {transform: translateX(-8px);} 75% {transform: translateX(8px);} }
+    </style>
+</head>
+<body>
+
+    <div class="app-card" id="main-card">
+        <div class="lang-control"><button class="lang-btn" onclick="toggleLang()">TH / EN</button></div>
+        <div class="header"><h4 id="ui-label" style="color: var(--su-green); font-size: 0.7rem; letter-spacing: 2px;"></h4></div>
+
+       
+        <div class="content">
+            <div class="stage active" id="stage0">
+                <h2 id="ui-s0-title" style="text-align: center; margin-top: 20px;">READY TO START?</h2>
+                <span class="desc-text" id="ui-s0-desc" style="text-align: center;">Please select your device to optimize the experience.</span>
+                
+                <div class="device-select-grid">
+                    <div class="device-option" id="opt-phone" onclick="selectDevice('phone')">
+                        <div style="font-size: 2.5rem; margin-bottom: 10px;">📱</div>
+                        <span id="ui-opt-phone">Smartphone</span>
+                    </div>
+                    <div class="device-option" id="opt-ipad" onclick="selectDevice('ipad')">
+                        <div style="font-size: 2.5rem; margin-bottom: 10px;">📲</div>
+                        <span id="ui-opt-ipad">iPad / Tablet</span>
+                    </div>
+                </div>
+
+                <button class="btn btn-gold" id="start-lab-btn" disabled onclick="handleNextStage()"></button>
+            </div>
+
+            <div class="stage" id="stage1">
+                <h2 id="ui-s1-title">Link Diagnostic</h2>
+                <span class="desc-text" id="ui-s1-desc">Analyze the URL. You must be correct 3 times in a row.</span>
+                <div class="round-info" id="round-text">ROUND 1 / 3</div>
+                <div class="browser-box" id="browser-box">
+                    <div class="url-bar" id="mock-url">https://www.faceb00k.com/login</div>
+                    <div style="padding:25px; text-align:center;">
+                        <div id="mock-icon" style="font-size: 2rem; margin-bottom: 10px;">👤</div>
+                        <p id="ui-mock-msg" style="font-size:0.85rem; font-weight:bold; color: #333;">Sign in to continue</p>
+                        <div style="height:35px; background: #eee; margin:15px auto; width:80%; border-radius:4px;"></div>
+                    </div>
+                </div>
+                <button class="btn btn-outline" id="ui-real" onclick="handlePhishChoice(false)"></button>
+                <button class="btn btn-outline" id="ui-phish" onclick="handlePhishChoice(true)"></button>
+                <p id="phish-feedback" style="text-align:center; margin-top:10px; font-weight:bold; min-height: 1.5em; font-size: 0.8rem;"></p>
+            </div>
+
+            <div class="stage" id="stage-pass">
+                <h2 id="ui-pass-title">Cyber Architect</h2>
+                <span class="desc-text" id="ui-pass-desc">Build your security layers.</span>
+                <input type="text" id="pwd-input" placeholder="..." autocomplete="off">
+                <div id="steps-container">
+                    <div class="step-item active" id="st1"><b id="ui-st1-name" style="color:var(--su-green)">Step 1</b><p id="ui-st1-desc" style="font-size:0.75rem; color:#666"></p></div>
+                    <div class="step-item" id="st2"><b id="ui-st2-name" style="color:var(--su-green)">Step 2</b><p id="ui-st2-desc" style="font-size:0.75rem; color:#666"></p></div>
+                    <div class="step-item" id="st3"><b id="ui-st3-name" style="color:var(--su-green)">Step 3</b><p id="ui-st3-desc" style="font-size:0.75rem; color:#666"></p></div>
+                    <div class="step-item" id="st4"><b id="ui-st4-name" style="color:var(--su-green)">Step 4</b><p id="ui-st4-desc" style="font-size:0.75rem; color:#666"></p></div>
+                    <div class="step-item" id="st5"><b id="ui-st5-name" style="color:var(--su-green)">Step 5</b><p id="ui-st5-desc" style="font-size:0.75rem; color:#666"></p></div>
+                    <div class="step-item" id="st6"><b id="ui-st6-name" style="color:var(--su-green)">Step 6</b><p id="ui-st6-desc" style="font-size:0.75rem; color:#666"></p></div>
+                    <div class="step-item" id="st7"><b id="ui-st7-name" style="color:var(--su-green)">Step 7</b><p id="ui-st7-desc" style="font-size:0.75rem; color:#666"></p></div>
+                </div>
+                <div class="status-box">
+                    <span id="ui-hack-label" style="font-size:0.6rem; color:#666; letter-spacing:1px;"></span>
+                    <div id="brute-text">IDLE</div>
+                </div>
+            </div>
+
+            <div class="stage" id="stage3">
+                <h2 id="ui-s3-title">System Alert</h2>
+                <div style="background:rgba(255,68,68,0.05); border:2px solid var(--danger); border-radius:15px; padding:25px; text-align:center;">
+                    <div style="font-size:3rem; margin-bottom:15px;">⚠️</div>
+                    <p id="ui-warning-msg" style="font-weight:bold; line-height: 1.6; color: var(--danger);"></p>
+                </div>
+                <button class="btn btn-gold" id="upgrade-btn" style="margin-top:30px;" onclick="handleNextStage()"></button>
+            </div>
+
+            <div class="stage" id="stage-2fa">
+                <h2 id="ui-2fa-title">2FA SHIELD</h2>
+                <div class="round-info" id="game-level-text">LEVEL 1 / 3</div>
+                <span class="desc-text" id="ui-2fa-desc">Authentication required.</span>
+                <div class="game-display">
+                    <span id="game-instruction" style="font-size: 1rem; color: #888; margin-bottom: 5px;"></span>
+                    <span id="game-target">?</span>
+                    <div class="timer-bar" id="timer-bar"></div>
+                </div>
+                <div class="game-grid" id="game-options"></div>
+                <p id="2fa-feedback" style="text-align:center; margin-top:15px; font-weight:bold; font-size: 0.8rem; min-height:1.2em;"></p>
+            </div>
+
+            <div class="stage" id="stage5">
+                <h2 id="ui-s5-title">MISSION COMPLETE</h2>
+                <div id="capture-area">
+                    <div class="cert-box">
+                        <div style="color:var(--su-green); font-weight:bold; font-size: 0.9rem;" id="ui-cert-title">ฉลาดใช้สื่อดิจิทัล (MIDL)</div>
+                        <div style="font-size:1.4rem; margin:10px 0; color:var(--su-green); border-bottom:1px solid #ddd; padding-bottom: 5px; font-weight: 900;">PASSED</div>
+                        <div class="info-grid">
+                            <div class="info-card"><h4 id="midl-1-t">1. เข้าถึง (Access)</h4><p id="midl-1-d">ปกป้องความเป็นส่วนตัวด้วยการสร้างรหัสผ่านที่ซับซ้อน (Cyber Architect)</p></div>
+                            <div class="info-card"><h4 id="midl-2-t">2. วิเคราะห์ (Analyze)</h4><p id="midl-2-d">แยกแยะลิงก์ปลอมและ Phishing (Link Diagnostic) เพื่อความปลอดภัย</p></div>
+                            <div class="info-card"><h4 id="midl-3-t">3. สร้างสรรค์ (Create)</h4><p id="midl-3-d">ฝึกทักษะการตอบสนองและตรรกะผ่านระบบยืนยันตัวตน (2FA Shield)</p></div>
+                            <div class="info-card"><h4 id="midl-4-t">4. สะท้อนคิด (Reflect)</h4><p id="midl-4-d">ตระหนักถึงความปลอดภัยไซเบอร์เพื่อการเป็นพลเมืองดิจิทัลที่มีคุณภาพ</p></div>
+                        </div>
+                        <div style="font-size:0.6rem; color:#aaa; margin-top: 15px;"></div>
+                    </div>
+                </div>
+                <button class="btn btn-gold" id="save-cert-btn" onclick="saveCertificate()"></button>
+                <button class="btn btn-outline" id="restart-btn" onclick="location.reload()"></button>
+            </div>
+
+            <button class="btn btn-gold" id="next-btn" style="display: none;" disabled onclick="handleNextStage()"></button>
+        </div>
+    </div>
+
+    <script>
+        let currentLang = 'th';
+        let currentPhishRound = 0;
+        let currentStage = 0; 
+        let gameLevel = 1;
+        let gameTimer = null;
+        let timeLeft = 50; 
+        let correctAnswer = "";
+        let selectedDevice = null;
+
+        const symbols = ["🔒", "🛡️", "🔑", "🆔", "💻", "🛰️", "⚙️", "🔋"];
+        const colorData = [
+            {n: "RED", v: "#ff4444"}, {n: "BLUE", v: "#33b5e5"}, 
+            {n: "GREEN", v: "#00C851"}, {n: "DARKGREEN", v: "#007d7d"}
+        ];
+
+        const trans = {
+            th: {
+                label: "ฉลาดใช้สื่อ",
+                s0Title: "เตรียมพร้อมเริ่มภารกิจ?", s0Desc: "โปรดเลือกอุปกรณ์ที่คุณใช้งานเพื่อประสิทธิภาพสูงสุด",
+                optPhone: "สมาร์ทโฟน", optIpad: "ไอแพด / แท็บเล็ต",
+                s1Title: "วินิจฉัยลิงก์", s1Desc: "วิเคราะห์ URL ด้านล่าง: ตอบถูก 3 ครั้งเพื่อผ่านด่าน (ระบบจำลอง)",
+                round: "ด่านที่ ", real: "ของจริง", phish: "ของปลอม",
+                passTitle: "สถาปนิกปัญญาประดิษฐ์", passDesc: "สร้างรหัสผ่านระดับ Elite (12-14 ตัว)",
+                s3Title: "แจ้งเตือนระบบ", warningMsg: "รหัสผ่านคุณยังปลอดภัยไม่เพียงพอ ต้องใช้ตรรกะระดับสูงในการอัปเกรด",
+                s2faTitle: "เกราะป้องกัน 2 ชั้น (2FA)",
+                s2faDesc: "ความปลอดภัยขั้นสูง: ผ่านบททดสอบ 3 ระดับเพื่อยืนยันตัวตน (ห้ามพลาด!)",
+                levelLabel: "ระดับ", timeout: "หมดเวลา!", denied: "ถูกปฏิเสธ!", restarting: "กำลังเริ่มใหม่...",
+                instr1: "จดจำและกดสัญลักษณ์ให้ตรง:", 
+                instr2: "เลือก 'สี' ของตัวอักษรด้านล่าง:", 
+                instr3: "คำนวณรหัสผ่าน (Fast Math):",
+                s5Title: "ภารกิจสำเร็จ", certTitle: "ฉลาดใช้สื่อดิจิทัล (MIDL)",
+                midl1t: "1. เข้าถึง (Access)", midl1d: "ปกป้องความเป็นส่วนตัวด้วยการสร้างรหัสผ่านที่ซับซ้อน (Cyber Architect)",
+                midl2t: "2. วิเคราะห์ (Analyze)", midl2d: "แยกแยะลิงก์ปลอมและ Phishing (Link Diagnostic) เพื่อความปลอดภัย",
+                midl3t: "3. สร้างสรรค์ (Create)", midl3d: "ฝึกทักษะการตอบสนองและตรรกะผ่านระบบยืนยันตัวตน (2FA Shield)",
+                midl4t: "4. สะท้อนคิด (Reflect)", midl4d: "ตระหนักถึงความปลอดภัยไซเบอร์เพื่อการเป็นพลเมืองดิจิทัลที่มีคุณภาพ",
+                st1Name: "ชั้นที่ 1: ขอบเขต", st1Desc: "ความยาวต้องอยู่ระหว่าง 12 ถึง 14 ตัวอักษรพอดี",
+                st2Name: "ชั้นที่ 2: ตรรกะอักษรใหญ่", st2Desc: "มีตัวพิมพ์ใหญ่ 3 ตัว (ห้ามวางติดกัน และห้ามอยู่ตัวแรก)",
+                st3Name: "ชั้นที่ 3: ระบบตัวเลข", st3Desc: "ต้องมีเลข 2, 0, 6 โดยห้ามวางตัวเลขใดๆ ติดกัน",
+                st4Name: "ชั้นที่ 4: รหัส Cyber", st4Desc: "ต้องมีคำว่า 'Cyber' (ตัวพิมพ์ตามนี้เป๊ะๆ)",
+                st5Name: "ชั้นที่ 5: สถาปัตยกรรมสัญลักษณ์", st5Desc: "มีสัญลักษณ์ 2 ชนิดที่ต่างกัน และต้องมี '@' อยู่ตรงกลางรหัส",
+                st6Name: "ชั้นที่ 6: อัตลักษณ์ไม่ซ้ำ", st6Desc: "ห้ามมีตัวอักษรหรือตัวเลขใดๆ ซ้ำกันในรหัสทั้งหมด (Unique Only)",
+                st7Name: "ชั้นที่ 7: จุดสิ้นสุด", st7Desc: "รหัสต้องลงท้ายด้วยสัญลักษณ์พิเศษ (! หรือ # เท่านั้น)",
+                hackLabel: "การจำลอง BRUTE-FORCE", secure: "ปลอดภัยสูงสุด", idle: "สถานะว่าง", analyzing: "กำลังวิเคราะห์...",
+                next1: "ขั้นตอนต่อไป",
+                startBtn: "เข้าสู่ห้องปฏิบัติการ", realBtn: "ของจริง", phishBtn: "ของปลอม",
+                upgradeBtn: "อัปเกรดความปลอดภัย", saveBtn: "บันทึกรูปภาพ", restartBtn: "เริ่มใหม่"
+            },
+            en: {
+                label: "MEDIA LITERACY",
+                s0Title: "READY TO START?", s0Desc: "Please select your device to optimize the experience.",
+                optPhone: "Smartphone", optIpad: "iPad / Tablet",
+                s1Title: "URL Diagnostic", s1Desc: "Analyze the URL: Correct 3 times in a row to pass.",
+                round: "ROUND ", real: "REAL", phish: "PHISHING",
+                passTitle: "Cyber Architect", passDesc: "Build your Elite layers (12-14 Chars).",
+                s3Title: "System Alert", warningMsg: "Still not secure enough. Advanced logic required for upgrade.",
+                s2faTitle: "2FA SHIELD",
+                s2faDesc: "Advanced Security: Complete 3 mini-games to verify (No mistakes!).",
+                levelLabel: "LEVEL", timeout: "TIMEOUT!", denied: "DENIED!", restarting: "RESTARTING...",
+                instr1: "Remember & repeat the symbol:",
+                instr2: "Select the 'COLOR' of the word below:",
+                instr3: "Solve the code (Fast Math):",
+                s5Title: "MISSION COMPLETE", certTitle: "Digital Literacy Expert (MIDL)",
+                midl1t: "1. Access", midl1d: "Protect privacy by building complex security (Cyber Architect).",
+                midl2t: "2. Analyze", midl2d: "Identify fake links and phishing (Link Diagnostic).",
+                midl3t: "3. Create", midl3d: "Develop digital skills and logic via authentication (2FA Shield).",
+                midl4t: "4. Reflect", midl4d: "Value cybersecurity to become a quality digital citizen.",
+                st1Name: "Step 1: Boundary", st1Desc: "Length must be exactly 12-14 characters.",
+                st2Name: "Step 2: Uppercase Logic", st2Desc: "3 Uppercases (No consecutive, No first-char uppercase).",
+                st3Name: "Step 3: Logic Protocol", st3Desc: "Must contain digits 2, 0, 6. NO digits can be side-by-side.",
+                st4Name: "Step 4: Identity", st4Desc: "Must include 'Cyber' (Case Sensitive).",
+                st5Name: "Step 5: Symbolism", st5Desc: "2 different symbols, '@' must be in the middle of the string.",
+                st6Name: "Step 6: Unique", st6Desc: "No character or digit can repeat at all (Unique Only).",
+                st7Name: "Step 7: Lockdown", st7Desc: "Must end with a special symbol (! or # only).",
+                secure: "ENCRYPTED & SECURE", hackLabel: "BRUTE-FORCE SIMULATION", idle: "IDLE", analyzing: "ANALYZING...",
+                next1: "NEXT STEP",
+                startBtn: "ENTER LAB", realBtn: "REAL SITE", phishBtn: "PHISHING SITE",
+                upgradeBtn: "UPGRADE SECURITY", saveBtn: "SAVE AS IMAGE", restartBtn: "RESTART"
+            }
+        };
+
+        const rules = [
+            { check: (v) => v.length >= 12 && v.length <= 14 },
+            { check: (v) => (v.match(/[A-Z]/g) || []).length === 3 && !/^[A-Z]/.test(v) && !/[A-Z]{2,}/.test(v) },
+            { check: (v) => v.includes('2') && v.includes('0') && v.includes('6') && !/\d{2,}/.test(v) },
+            { check: (v) => v.includes('Cyber') },
+            { check: (v) => (new Set(v.match(/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/g) || [])).size >= 2 && v.indexOf('@') > 0 && v.indexOf('@') < v.length - 1 },
+            { check: (v) => new Set(v.split('')).size === v.length },
+            { check: (v) => /[!#]$/.test(v) }
+        ];
+
+        function toggleLang() { currentLang = currentLang === 'th' ? 'en' : 'th'; updateUI(); }
+
+        function selectDevice(type) {
+            selectedDevice = type;
+            const card = document.getElementById('main-card');
+            document.getElementById('opt-phone').classList.remove('selected');
+            document.getElementById('opt-ipad').classList.remove('selected');
+            if(type === 'ipad') { card.style.maxWidth = '768px'; document.getElementById('opt-ipad').classList.add('selected'); } 
+            else { card.style.maxWidth = '480px'; document.getElementById('opt-phone').classList.add('selected'); }
+            document.getElementById('start-lab-btn').disabled = false;
+        }
+
+        function updateUI() {
+            const t = trans[currentLang];
+            document.getElementById('ui-label').innerText = t.label;
+            document.getElementById('ui-s0-title').innerText = t.s0Title;
+            document.getElementById('ui-s0-desc').innerText = t.s0Desc;
+            document.getElementById('ui-opt-phone').innerText = t.optPhone;
+            document.getElementById('ui-opt-ipad').innerText = t.optIpad;
+            document.getElementById('ui-s1-title').innerText = t.s1Title;
+            document.getElementById('ui-s1-desc').innerText = t.s1Desc;
+            document.getElementById('ui-real').innerText = t.realBtn;
+            document.getElementById('ui-phish').innerText = t.phishBtn;
+            document.getElementById('ui-pass-title').innerText = t.passTitle;
+            document.getElementById('ui-pass-desc').innerText = t.passDesc;
+            document.getElementById('ui-s3-title').innerText = t.s3Title;
+            document.getElementById('ui-warning-msg').innerText = t.warningMsg;
+            document.getElementById('ui-2fa-title').innerText = t.s2faTitle;
+            document.getElementById('ui-2fa-desc').innerText = t.s2faDesc;
+            document.getElementById('ui-s5-title').innerText = t.s5Title;
+            document.getElementById('ui-cert-title').innerText = t.certTitle;
+            document.getElementById('midl-1-t').innerText = t.midl1t;
+            document.getElementById('midl-1-d').innerText = t.midl1d;
+            document.getElementById('midl-2-t').innerText = t.midl2t;
+            document.getElementById('midl-2-d').innerText = t.midl2d;
+            document.getElementById('midl-3-t').innerText = t.midl3t;
+            document.getElementById('midl-3-d').innerText = t.midl3d;
+            document.getElementById('midl-4-t').innerText = t.midl4t;
+            document.getElementById('midl-4-d').innerText = t.midl4d;
+            
+            // 2FA Real-time Language Update
+            document.getElementById('game-level-text').innerText = `${t.levelLabel} ${gameLevel} / 3`;
+            const instr = document.getElementById('game-instruction');
+            if(gameLevel === 1) instr.innerText = t.instr1;
+            else if(gameLevel === 2) instr.innerText = t.instr2;
+            else if(gameLevel === 3) instr.innerText = t.instr3;
+
+            const fb = document.getElementById('2fa-feedback');
+            if (fb.innerText !== "") {
+                if (fb.innerText.includes("!") || fb.innerText.includes("...") || fb.innerText.includes("ระงับ") || fb.innerText.includes("DENIED")) {
+                    if (fb.innerText.includes("หมดเวลา") || fb.innerText.includes("TIMEOUT")) {
+                        fb.innerText = `${t.timeout} - ${t.restarting}`;
+                    } else {
+                        fb.innerText = `${t.denied} - ${t.restarting}`;
+                    }
+                }
+            }
+
+            // Lab Labels
+            document.getElementById('ui-hack-label').innerText = t.hackLabel;
+            const bruteEl = document.getElementById('brute-text');
+            if (bruteEl.innerText !== "IDLE" && bruteEl.innerText !== "สถานะว่าง") {
+                if (bruteEl.style.color.includes("rgb(0, 200, 81)") || bruteEl.style.color === "var(--success)") {
+                    bruteEl.innerText = t.secure;
+                }
+            } else {
+                bruteEl.innerText = t.idle;
+            }
+
+            // Buttons
+            document.getElementById('next-btn').innerText = t.next1;
+            document.getElementById('start-lab-btn').innerText = t.startBtn;
+            document.getElementById('upgrade-btn').innerText = t.upgradeBtn;
+            document.getElementById('save-cert-btn').innerText = t.saveBtn;
+            document.getElementById('restart-btn').innerText = t.restartBtn;
+
+            for(let i=1; i<=7; i++) {
+                document.getElementById(`ui-st${i}-name`).innerText = t[`st${i}Name`];
+                document.getElementById(`ui-st${i}-desc`).innerText = t[`st${i}Desc`];
+            }
+            updatePhishUI();
+            if(currentStage === 2 || currentStage === 4) validatePass(document.getElementById('pwd-input').value);
+        }
+
+        const scenarios = [
+            { url: "https://www.faceb00k.com/login", isPhish: true, icon: "👤", msg: "Facebook" },
+            { url: "https://accounts.google.com/signin", isPhish: false, icon: "📧", msg: "Google" },
+            { url: "https://www.paypaI.com/auth", isPhish: true, icon: "💳", msg: "PayPal" }
+        ];
+
+        function updatePhishUI() {
+            if (currentPhishRound < scenarios.length) {
+                const s = scenarios[currentPhishRound];
+                document.getElementById('mock-url').innerText = s.url;
+                document.getElementById('mock-icon').innerText = s.icon;
+                document.getElementById('ui-mock-msg').innerText = s.msg;
+                document.getElementById('round-text').innerText = `${trans[currentLang].round} ${currentPhishRound + 1} / 3`;
+            }
+        }
+
+        function handlePhishChoice(isPhishChoice) {
+            const fb = document.getElementById('phish-feedback');
+            const box = document.getElementById('browser-box');
+            if (isPhishChoice === scenarios[currentPhishRound].isPhish) {
+                currentPhishRound++;
+                fb.innerText = "✅ OK"; fb.style.color = "var(--success)";
+                if (currentPhishRound >= scenarios.length) document.getElementById('next-btn').disabled = false;
+                else setTimeout(() => { fb.innerText = ""; updatePhishUI(); }, 600);
+            } else {
+                fb.innerText = "❌ FAILED / RESET"; fb.style.color = "var(--danger)";
+                box.classList.add('shake'); currentPhishRound = 0;
+                setTimeout(() => { box.classList.remove('shake'); updatePhishUI(); }, 800);
+            }
+        }
+
+        function start2FAGame() {
+            clearInterval(gameTimer);
+            const t = trans[currentLang];
+            document.getElementById('game-level-text').innerText = `${t.levelLabel} ${gameLevel} / 3`;
+            const instr = document.getElementById('game-instruction');
+            const target = document.getElementById('game-target');
+            const grid = document.getElementById('game-options');
+            const tBar = document.getElementById('timer-bar');
+            grid.innerHTML = ""; target.style.color = "var(--su-green)";
+            timeLeft = 50; tBar.style.width = "100%";
+            if (gameLevel === 1) {
+                instr.innerText = t.instr1;
+                correctAnswer = symbols[Math.floor(Math.random() * symbols.length)];
+                target.innerText = correctAnswer;
+                let opts = [...symbols].sort(() => 0.5 - Math.random()).slice(0, 4);
+                if (!opts.includes(correctAnswer)) opts[0] = correctAnswer;
+                opts.sort(() => 0.5 - Math.random()).forEach(s => createGameBtn(s, s));
+            } else if (gameLevel === 2) {
+                instr.innerText = t.instr2;
+                let textObj = colorData[Math.floor(Math.random() * colorData.length)];
+                let colorObj = colorData[Math.floor(Math.random() * colorData.length)];
+                target.innerText = textObj.n; target.style.color = colorObj.v;
+                correctAnswer = colorObj.v; colorData.forEach(c => createGameBtn(c.n, c.v));
+            } else if (gameLevel === 3) {
+                instr.innerText = t.instr3;
+                let a = Math.floor(Math.random() * 12) + 2; let b = Math.floor(Math.random() * 10) + 2; let c = Math.floor(Math.random() * 10) + 1;
+                target.innerText = `(${a} x ${b}) - ${c} = ?`; correctAnswer = ((a * b) - c).toString();
+                let opts = [correctAnswer];
+                while(opts.length < 4) {
+                    let f = (parseInt(correctAnswer) + Math.floor(Math.random() * 10) - 5).toString();
+                    if(!opts.includes(f)) opts.push(f);
+                }
+                opts.sort(() => 0.5 - Math.random()).forEach(n => createGameBtn(n, n));
+            }
+            gameTimer = setInterval(() => {
+                timeLeft--; tBar.style.width = (timeLeft * 2) + "%";
+                if(timeLeft <= 0) resetGame("TIMEOUT");
+            }, 100);
+        }
+
+        function createGameBtn(label, val) {
+            const btn = document.createElement('button');
+            btn.className = "game-btn"; btn.innerText = label;
+            btn.onclick = () => {
+                if(val === correctAnswer) {
+                    if(gameLevel < 3) { gameLevel++; start2FAGame(); } 
+                    else { clearInterval(gameTimer); handleNextStage(); }
+                } else { resetGame("DENIED"); }
+            };
+            document.getElementById('game-options').appendChild(btn);
+        }
+
+        function resetGame(type) {
+            clearInterval(gameTimer); gameLevel = 1;
+            const t = trans[currentLang];
+            const fb = document.getElementById('2fa-feedback');
+            const msg = (type === "TIMEOUT") ? t.timeout : t.denied;
+            fb.innerText = `${msg} - ${t.restarting}`;
+            fb.style.color = "var(--danger)";
+            document.getElementById('stage-2fa').classList.add('shake');
+            setTimeout(() => { document.getElementById('stage-2fa').classList.remove('shake'); start2FAGame(); }, 1000);
+        }
+
+        function handleNextStage() {
+            document.querySelectorAll('.stage').forEach(s => s.classList.remove('active'));
+            if (currentStage === 0) currentStage = 1;
+            else if (currentStage === 1) currentStage = 2;
+            else if (currentStage === 2) currentStage = 3;
+            else if (currentStage === 3) currentStage = 4;
+            else if (currentStage === 4) {
+                currentStage = "2FA_MODE"; document.getElementById('stage-2fa').classList.add('active');
+                document.getElementById('next-btn').style.display = 'none';
+                start2FAGame(); updateUI(); return;
+            } else if (currentStage === "2FA_MODE") currentStage = 5;
+
+            if (currentStage === 2 || currentStage === 4) {
+                document.getElementById('stage-pass').classList.add('active');
+                document.getElementById('next-btn').style.display = 'block';
+            } else {
+                document.getElementById(`stage${currentStage}`).classList.add('active');
+            }
+            document.getElementById('next-btn').style.display = (currentStage === 0 || currentStage === 3 || currentStage === 5 || currentStage === "2FA_MODE") ? 'none' : 'block';
+            updateUI();
+        }
+
+        document.getElementById('pwd-input').addEventListener('input', (e) => {
+            validatePass(e.target.value);
+            const limit = currentStage === 2 ? 3 : 7;
+            const passed = rules.slice(0, limit).filter(r => r.check(e.target.value)).length;
+            const t = trans[currentLang];
+            
+            if (passed === limit) {
+                document.getElementById('brute-text').innerText = t.secure;
+                document.getElementById('brute-text').style.color = "var(--success)";
+            } else {
+                document.getElementById('brute-text').innerText = `${t.analyzing} [${Math.random().toString(16).slice(2,8).toUpperCase()}]`;
+                document.getElementById('brute-text').style.color = "var(--danger)";
+            }
+        });
+
+        function validatePass(val) {
+            let passed = 0; const limit = currentStage === 2 ? 3 : 7;
+            for(let i=0; i<7; i++) {
+                const el = document.getElementById(`st${i+1}`);
+                if(rules[i].check(val)) {
+                    el.className = "step-item done";
+                    if(document.getElementById(`st${i+2}`) && i < limit - 1) document.getElementById(`st${i+2}`).classList.add('active');
+                    passed++;
+                } else {
+                    if(i < limit) {
+                        el.classList.add('active');
+                        for(let j=i+1; j<7; j++) document.getElementById(`st${j+1}`).classList.remove('active', 'done');
+                    }
+                    break;
+                }
+            }
+            const btn = document.getElementById('next-btn');
+            if (currentStage === 2) { btn.disabled = passed < 3; } 
+            else if (currentStage === 4) { btn.disabled = passed < 7; }
+        }
+
+        function saveCertificate() {
+            html2canvas(document.querySelector("#capture-area")).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'SU-CyberCert.png'; link.href = canvas.toDataURL(); link.click();
+            });
+        }
+        updateUI();
+    </script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "LINE Seed Sans TH", "Helvetica Neue", Arial, sans-serif;
+  min-height: 100vh;
+  background: #121212; 
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 30px 15px;
+  color: #e0e0e0;
+}
+
+h1 {
+  font-size: 1.8rem;
+  letter-spacing: 0.1em;
+  margin-bottom: 20px;
+  color: #c5a059; 
+  text-transform: uppercase;
+  font-weight: bold;
+  text-align: center;
+}
+
+h1 .th-subtitle {
+  display: block;
+  font-size: 1rem;
+  letter-spacing: normal;
+  color: #aaa;
+  font-weight: 300;
+  margin-top: 5px;
+}
+
+.tabs {
+  width: 100%;
+  max-width: 600px;
+  margin-bottom: 20px;
+  position: relative;
+  min-height: 300px;
+  background: #1e1e1e;
+  border-radius: 12px;
+  padding: 25px 20px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+}
+
+.page { display: none; animation: fadeIn 0.3s ease-in; }
+.page.active { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.page h2 {
+  color: #c5a059;
+  margin-bottom: 15px;
+  font-size: 1.5rem;
+  font-weight: bold;
+  text-align: center;
+}
+
+.en-text { font-size: 1em; }
+.th-text {
+  font-size: 0.8em;
+  color: #aaa;
+  font-weight: normal;
+  display: block;
+  line-height: 1.4;
+  margin-top: 2px;
+}
+
+button .th-text { font-size: 0.75em; color: inherit; opacity: 0.8; }
+
+p.desc {
+  line-height: 1.5;
+  color: #fff;
+  margin-bottom: 15px;
+  font-size: 1.1rem;
+  text-align: center;
+}
+
+.button-container {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  width: 100%;
+  max-width: 600px;
+}
+
+button {
+  padding: 10px 20px;
+  font-family: "LINE Seed Sans TH", sans-serif;
+  font-size: 1.1rem;
+  font-weight: bold;
+  border: 1px solid #c5a059;
+  background: transparent;
+  color: #c5a059;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-width: 120px;
+  text-align: center;
+}
+
+button:hover, button:active {
+  background: #c5a059;
+  color: #121212;
+}
+
+/* --- Stage 1: Phishing --- */
+.browser-mockup {
+  background: #2a2a2a;
+  border-radius: 8px;
+  border: 1px solid #444;
+  margin: 15px 0;
+  overflow: hidden;
+}
+
+.browser-bar {
+  background: #1a1a1a;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid #444;
+  color: #bbb;
+  font-family: monospace;
+  font-size: 0.9rem;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.url-text { margin-left: 8px; }
+.url-text::first-letter { color: #fff; }
+
+.browser-content { padding: 20px; text-align: center; background: #fff; color: #333; }
+.fake-input { border: 1px solid #ccc; padding: 10px; margin: 10px auto; width: 90%; border-radius: 4px; color: #999; text-align: left; font-size: 0.9rem; }
+.fake-btn { background: #1877f2; color: white; padding: 10px; width: 90%; margin: 10px auto; border-radius: 4px; font-weight: bold; }
+
+.phishing-choices { display: flex; gap: 10px; justify-content: center; margin-top: 15px; }
+.choice-btn { width: 50%; }
+#phishing-feedback { margin-top: 15px; text-align: center; font-weight: bold; min-height: 48px; }
+
+/* --- Stage 2: Password --- */
+#passwordInput {
+  width: 100%; padding: 15px; margin: 10px 0 20px 0; background: #2a2a2a;
+  border: 1px solid #444; color: #fff; border-radius: 8px; font-size: 1.2rem; text-align: center;
+}
+
+.strength-meter { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 20px; }
+.req { font-size: 0.9rem; padding: 6px 12px; border-radius: 20px; background: #333; color: #777; text-align: center; border: 1px solid #444; }
+.req.valid { background: rgba(0, 200, 81, 0.15); color: #00C851; border-color: #00C851; }
+.req .th-text { margin-top: 0; font-size: 0.75em; }
+
+.hack-section { background: #1a1a1a; padding: 15px; border-radius: 8px; text-align: center; border: 1px dashed #c5a059; }
+#hackBtn { background: #cc0000; color: white; border: none; margin-bottom: 10px; width: 100%; }
+#hack-display { font-family: monospace; font-size: 1rem; min-height: 40px; color: #aaa; word-break: break-all; }
+
+/* --- Stage 3: Takeaways --- */
+.takeaway-list { list-style-type: none; }
+.takeaway-list li { background: #2a2a2a; margin-bottom: 12px; padding: 15px; border-radius: 8px; border-left: 4px solid #c5a059; font-size: 1.1rem; }
+
+/* --- Result --- */
+#result-content-box { background: #1a1a1a; border-radius: 8px; padding: 20px; }
+.reference-box { margin-top: 20px; padding-top: 15px; border-top: 1px solid #333; font-size: 0.85rem; color: #888; text-align: left; }
